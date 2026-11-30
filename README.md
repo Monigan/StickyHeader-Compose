@@ -1,35 +1,44 @@
 # Sticky Avatar
 
-A Compose chat list that shows one avatar per consecutive group of messages from the same sender. As the group scrolls, the avatar stays at the bottom of its visible rows. Outgoing and service messages can break a group by returning a null sender.
+[Русская версия](README.ru.md)
 
-The library uses Compose Multiplatform. The first release targets Android (min SDK 23), iOS devices (arm64) and the iOS Simulator on Apple silicon. Message bubbles, avatar content and alignment belong to the caller.
+Sticky Avatar is a Compose Multiplatform chat list that keeps one avatar at the bottom of each visible group of consecutive messages from the same sender. The avatar follows its group as you scroll, so the sender stays visible even when part of the group is offscreen.
+
+The list renders messages lazily. You provide the message bubbles and avatar content, and can use either top-start or bottom-start scrolling.
+
+## Supported platforms
+
+| Platform | Target |
+| --- | --- |
+| Android | API 23 and up |
+| iPhone and iPad | `iosArm64` |
+| iOS Simulator on Apple Silicon | `iosSimulatorArm64` |
+
+This release is built with Kotlin 2.2.20 and Compose Multiplatform Foundation 1.9.3.
 
 ## Installation
 
-The planned Maven Central coordinate is `io.github.monigan:sticky-avatar:0.1.0`. To try it before the first public release, publish to Maven Local using the command below and add `mavenLocal()` to your consuming project's dependency repositories alongside `google()` and `mavenCentral()`.
-
-In an Android module with Compose enabled:
-
-```kotlin
-dependencies {
-    implementation("io.github.monigan:sticky-avatar:0.1.0")
-}
+```sh
+./gradlew :sticky-avatar:publishToMavenLocal -PunsignedLocalPublication
 ```
 
-For a Compose Multiplatform app, add the dependency to the shared UI module. The same API works in Android and iOS composables:
+Add `mavenLocal()` to the consuming project's dependency repositories alongside `google()` and `mavenCentral()`. After the public release, the dependency will resolve through `mavenCentral()`.
+
+Add the dependency in `commonMain` of your shared Compose module:
 
 ```kotlin
 kotlin {
-    iosArm64()
-    iosSimulatorArm64()
-
     sourceSets.commonMain.dependencies {
         implementation("io.github.monigan:sticky-avatar:0.1.0")
     }
 }
 ```
 
-## Usage
+For an Android-only Compose module, put the same `implementation(...)` line in its top-level `dependencies` block.
+
+## Quick start
+
+Pass a stable message ID, a sender ID, and composables for the avatar and message body:
 
 ```kotlin
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,30 +63,23 @@ fun Conversation(messages: List<Message>, avatar: @Composable (String) -> Unit) 
 }
 ```
 
-- Supply a unique, stable key for each message, such as a Long ID. Use the same sender ID for messages from one person. Return null for a full-width row with no avatar.
-- Pass oldest-first messages by default. For a chat that opens at the latest message, pass newest-first messages and set `reverseLayout = true`. In both modes index zero is the initial scroll position.
-- Provide a bounded viewport, for example with `Modifier.weight(1f)` inside a full-height Column. To observe or control scrolling, pass a `state` from `rememberLazyListState()`.
-- Avatar size defaults to 36 dp, horizontal spacing to 8 dp and row spacing to 0 dp. Use `avatarSize`, `avatarSpacing`, `itemSpacing` and `clipAvatar` to customize the layout.
-- Supply a new list when updating the conversation so sender groups are recalculated.
+Use a unique key for every message. Return the same sender ID for consecutive messages that should share an avatar. A null sender breaks the group and gives that row the full width, which is useful for outgoing messages or date separators. Pass a new list when the conversation changes.
 
-The [Android demo](composeApp/src/commonMain/kotlin/com/example/stickyheader/ChatDemo.kt) shows incoming and outgoing bubbles and switches between both scroll directions.
+### Message order and layout
 
-## Run the Android demo
+| Layout | Message order | Position of index 0 |
+| --- | --- | --- |
+| `reverseLayout = false` (default) | Oldest first | Top |
+| `reverseLayout = true` | Newest first | Bottom |
 
-Open the repository root in Android Studio, set the Gradle JDK to 17 and sync the project with Android SDK 36 installed. Select **Sticky Avatar Demo**, choose an emulator or device running Android API 23 or newer, and click **Run**. The shared configuration builds the app and launches its main activity.
+The viewport needs a bounded height. In a full-height `Column`, for example, use `Modifier.weight(1f)`. Pass a `LazyListState` to `state` to observe or control scroll position. Use `avatarSize` (36 dp), `avatarSpacing` (8 dp), and `itemSpacing` (0 dp) to adjust the default layout. Set `clipAvatar = false` if your avatar composable supplies its own shape.
 
-## Build and release
+## Demo
 
-[Пошаговая инструкция по публикации и сравнению лицензий](docs/PUBLISHING.ru.md)
+Open the repository root as a Gradle project in Android Studio with JDK 17 and Android SDK 36. After Gradle sync, select **Sticky Avatar Demo** and run it on an Android emulator or device. The demo shows message grouping and lets you switch between the two layouts. [Demo source](composeApp/src/commonMain/kotlin/com/example/stickyheader/ChatDemo.kt)
 
-Use JDK 17 and Android SDK 36. Build the demo with `./gradlew :composeApp:assembleDebug`. To publish all targets locally, run the following on a Mac with Xcode and the iOS SDK installed:
+To build the demo APK from the terminal, run `./gradlew :composeApp:assembleDebug`.
 
-```sh
-./gradlew :sticky-avatar:publishToMavenLocal -PunsignedLocalPublication
-```
+## Publishing and license
 
-For a public release, confirm the license and version in the library module, verify ownership of the `io.github.monigan` namespace in the Central Portal and publish the signing public key. Configure `mavenCentralUsername` and `mavenCentralPassword` with a Portal user token, plus `signingInMemoryKey` and `signingInMemoryKeyPassword` as private Gradle properties or CI secrets. Run `./gradlew :sticky-avatar:publishToMavenCentral`, review validation in the Portal, then publish the deployment. See the [publisher setup guide](https://vanniktech.github.io/gradle-maven-publish-plugin/central/).
-
-## License
-
-The current repository license is [Apache License 2.0](LICENSE).
+See the [Maven Central release guide](docs/PUBLISHING.ru.md) for the signing and publishing steps. Sticky Avatar is licensed under the [Apache License 2.0](LICENSE).
