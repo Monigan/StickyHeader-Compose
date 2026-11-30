@@ -2,7 +2,7 @@
 
 A Compose chat list that shows one avatar per consecutive group of messages from the same sender. As the group scrolls, the avatar stays at the bottom of its visible rows. Outgoing and service messages can break a group by returning a null sender.
 
-The library uses Compose Multiplatform. The first release targets Android (min SDK 23). Message bubbles, avatar content and alignment belong to the caller.
+The library uses Compose Multiplatform. The first release targets Android (min SDK 23), iOS devices (arm64) and the iOS Simulator on Apple silicon. Message bubbles, avatar content and alignment belong to the caller.
 
 ## Installation
 
@@ -16,7 +16,18 @@ dependencies {
 }
 ```
 
-In a Kotlin Multiplatform module targeting Android, place the same dependency in `commonMain.dependencies`.
+For a Compose Multiplatform app, add the dependency to the shared UI module. The same API works in Android and iOS composables:
+
+```kotlin
+kotlin {
+    iosArm64()
+    iosSimulatorArm64()
+
+    sourceSets.commonMain.dependencies {
+        implementation("io.github.monigan:sticky-avatar:0.1.0")
+    }
+}
+```
 
 ## Usage
 
@@ -59,7 +70,7 @@ Open the repository root in Android Studio, set the Gradle JDK to 17 and sync th
 
 [Пошаговая инструкция по публикации и сравнению лицензий](docs/PUBLISHING.ru.md)
 
-Use JDK 17 and Android SDK 36. Build the demo with `./gradlew :composeApp:assembleDebug`. To test an unsigned release locally:
+Use JDK 17 and Android SDK 36. Build the demo with `./gradlew :composeApp:assembleDebug`. To publish all targets locally, run the following on a Mac with Xcode and the iOS SDK installed:
 
 ```sh
 ./gradlew :sticky-avatar:publishToMavenLocal -PunsignedLocalPublication
@@ -69,4 +80,4 @@ For a public release, confirm the license and version in the library module, ver
 
 ## License
 
-The current repository license is [GNU GPL version 3](LICENSE).
+The current repository license is [Apache License 2.0](LICENSE).

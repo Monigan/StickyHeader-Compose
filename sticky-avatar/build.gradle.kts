@@ -12,6 +12,9 @@ kotlin {
         publishLibraryVariants("release")
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
+    iosArm64()
+    iosSimulatorArm64()
+
     sourceSets.commonMain.dependencies {
         api("org.jetbrains.compose.foundation:foundation:1.9.3")
     }
@@ -39,8 +42,8 @@ mavenPublishing {
         url.set("https://github.com/Monigan/StickyHeader-Compose")
         licenses {
             license {
-                name.set("GNU General Public License, version 3")
-                url.set("https://www.gnu.org/licenses/gpl-3.0.html")
+                name.set("Apache License, Version 2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0")
             }
         }
         developers {
